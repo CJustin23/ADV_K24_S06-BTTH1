@@ -1,7 +1,7 @@
-// Các route của việc: xem danh sách, xem một việc, thêm việc, đánh dấu xong.
+// Các route của việc: xem danh sách, việc quá hạn, xem một việc, thêm việc, đánh dấu xong.
 const { sendJson, sendError, readJsonBody } = require('../utils/http');
 const { parseId, cleanTitle, parseFlag } = require('../utils/input');
-const { isValidDate } = require('../utils/date');
+const { isValidDate, todayLocal, daysBetween } = require('../utils/date');
 const { readTasks, writeTasks, readMembers, findTask } = require('../store');
 
 function handleListTasks(req, res, params, query) {
@@ -12,6 +12,16 @@ function handleListTasks(req, res, params, query) {
     tasks = tasks.filter(t => t.done === done);
   }
   sendJson(res, 200, tasks);
+}
+
+function handleListOverdueTasks(req, res) {
+  const today = todayLocal();
+  const overdueTasks = readTasks()
+    .filter(t => !t.done && isValidDate(t.due_date))
+    .map(t => ({ ...t, days_overdue: daysBetween(t.due_date, today) }))
+    .filter(t => t.days_overdue > 0)
+    .sort((a, b) => b.days_overdue - a.days_overdue || a.id - b.id);
+  sendJson(res, 200, overdueTasks);
 }
 
 function handleGetTask(req, res, params) {
@@ -54,4 +64,4 @@ function handleCompleteTask(req, res, params) {
   sendJson(res, 200, task);
 }
 
-module.exports = { handleListTasks, handleGetTask, handleCreateTask, handleCompleteTask };
+module.exports = { handleListTasks, handleListOverdueTasks, handleGetTask, handleCreateTask, handleCompleteTask };
