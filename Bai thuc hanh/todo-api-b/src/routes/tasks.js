@@ -1,4 +1,4 @@
-// Các route của việc: xem danh sách, việc quá hạn, xem một việc, thêm việc, đánh dấu xong.
+// Các route của việc: xem danh sách, việc quá hạn, xem một việc, thêm việc, đánh dấu xong, đổi hạn.
 const { sendJson, sendError, readJsonBody } = require('../utils/http');
 const { parseId, cleanTitle, parseFlag } = require('../utils/input');
 const { isValidDate, todayLocal, daysBetween } = require('../utils/date');
@@ -64,4 +64,28 @@ function handleCompleteTask(req, res, params) {
   sendJson(res, 200, task);
 }
 
-module.exports = { handleListTasks, handleListOverdueTasks, handleGetTask, handleCreateTask, handleCompleteTask };
+async function handleUpdateTaskDueDate(req, res, params) {
+  const id = parseId(params[0]);
+  if (id === null) return sendError(res, 400, 'INVALID_ID', 'Số của việc phải là số nguyên dương.');
+  const body = await readJsonBody(req);
+  if (body === null) return sendError(res, 400, 'INVALID_JSON', 'Thân yêu cầu phải là một object JSON.');
+  const tasks = readTasks();
+  const task = findTask(tasks, id);
+  if (!task) return sendError(res, 404, 'TASK_NOT_FOUND', `Không có việc #${id}.`);
+  const dueDate = body.due_date;
+  if (!isValidDate(dueDate)) {
+    return sendError(res, 400, 'INVALID_DATE', 'Hạn phải là ngày có thật, dạng YYYY-MM-DD.');
+  }
+  task.due_date = dueDate;
+  writeTasks(tasks);
+  sendJson(res, 200, task);
+}
+
+module.exports = {
+  handleListTasks,
+  handleListOverdueTasks,
+  handleGetTask,
+  handleCreateTask,
+  handleCompleteTask,
+  handleUpdateTaskDueDate,
+};
