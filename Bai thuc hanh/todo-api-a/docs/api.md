@@ -9,6 +9,7 @@ Bảng này là hợp đồng với app di động (Hà) và công cụ báo cá
 | GET | `/tasks/overdue` | | 200, mảng việc quá hạn kèm `days_overdue` (số ngày đã trễ, hạn cũ nhất trước) | |
 | GET | `/tasks/:id` | | 200, một việc | 400 `INVALID_ID`, 404 `TASK_NOT_FOUND` |
 | POST | `/tasks/:id/complete` | | 200, việc đã đánh dấu xong | 400 `INVALID_ID`, 404 `TASK_NOT_FOUND` |
+| PATCH | `/tasks/:id/due-date` | `due_date` (dạng `YYYY-MM-DD`) | 200, việc sau khi đổi hạn | 400 `INVALID_ID`, `INVALID_JSON`, `INVALID_DATE`, 404 `TASK_NOT_FOUND` |
 | GET | `/members` | | 200, thành viên kèm `open_task_count` | |
 | GET | `/reports/weekly` | | 200, báo cáo tuần: `today`, `due_this_week`, `done_count`, `open_count` | |
 

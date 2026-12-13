@@ -95,3 +95,94 @@ test('GET /tasks/overdue trả mảng rỗng khi không có việc quá hạn', 
     await app.close();
   }
 });
+
+test('PATCH /tasks/:id/due-date đổi hạn đúng và giữ nguyên các trường khác', async () => {
+  const app = await startApp({ tasks: TASKS });
+  try {
+    const res = await app.call('PATCH', '/tasks/2/due-date', {
+      due_date: '2026-12-20',
+      title: 'Không được đổi',
+      done: false,
+      assignee_id: 1,
+    });
+    assert.equal(res.status, 200);
+    assert.deepEqual(res.body, {
+      id: 2,
+      title: 'Gửi báo cáo',
+      assignee_id: 3,
+      due_date: '2026-12-20',
+      done: true,
+    });
+
+    const got = await app.call('GET', '/tasks/2');
+    assert.equal(got.status, 200);
+    assert.deepEqual(got.body, res.body);
+
+    const res1 = await app.call('PATCH', '/tasks/1/due-date', { due_date: '2026-12-25' });
+    assert.equal(res1.status, 200);
+    assert.deepEqual(res1.body, {
+      id: 1,
+      title: 'Chuẩn bị demo',
+      assignee_id: 2,
+      due_date: '2026-12-25',
+      done: false,
+    });
+    assert.equal((await app.call('GET', '/tasks/1')).body.due_date, '2026-12-25');
+    assert.deepEqual(app.readTasks().map(t => t.due_date), ['2026-12-25', '2026-12-20']);
+  } finally {
+    await app.close();
+  }
+});
+
+test('PATCH /tasks/:id/due-date trả lỗi 400/404 và giữ nguyên dữ liệu khi đầu vào không hợp lệ', async () => {
+  const app = await startApp({ tasks: TASKS });
+  try {
+    const feb30 = await app.call('PATCH', '/tasks/1/due-date', { due_date: '2026-02-30' });
+    assert.equal(feb30.status, 400);
+    assert.equal(feb30.body.error.code, 'INVALID_DATE');
+
+    const badFormat = await app.call('PATCH', '/tasks/1/due-date', { due_date: '20/12/2026' });
+    assert.equal(badFormat.status, 400);
+    assert.equal(badFormat.body.error.code, 'INVALID_DATE');
+
+    const missingField = await app.call('PATCH', '/tasks/1/due-date', {});
+    assert.equal(missingField.status, 400);
+    assert.equal(missingField.body.error.code, 'INVALID_DATE');
+
+    const emptyBody = await app.call('PATCH', '/tasks/1/due-date');
+    assert.equal(emptyBody.status, 400);
+    assert.equal(emptyBody.body.error.code, 'INVALID_DATE');
+
+    const nullDate = await app.call('PATCH', '/tasks/1/due-date', { due_date: null });
+    assert.equal(nullDate.status, 400);
+    assert.equal(nullDate.body.error.code, 'INVALID_DATE');
+
+    const badJson = await app.call('PATCH', '/tasks/1/due-date', '{không phải json');
+    assert.equal(badJson.status, 400);
+    assert.equal(badJson.body.error.code, 'INVALID_JSON');
+
+    const arrayBody = await app.call('PATCH', '/tasks/1/due-date', '[]');
+    assert.equal(arrayBody.status, 400);
+    assert.equal(arrayBody.body.error.code, 'INVALID_JSON');
+
+    const badId = await app.call('PATCH', '/tasks/abc/due-date', { due_date: '2026-12-20' });
+    assert.equal(badId.status, 400);
+    assert.equal(badId.body.error.code, 'INVALID_ID');
+
+    const zeroId = await app.call('PATCH', '/tasks/0/due-date', { due_date: '2026-12-20' });
+    assert.equal(zeroId.status, 400);
+    assert.equal(zeroId.body.error.code, 'INVALID_ID');
+
+    const missingTask = await app.call('PATCH', '/tasks/99/due-date', { due_date: '2026-12-20' });
+    assert.equal(missingTask.status, 404);
+    assert.equal(missingTask.body.error.code, 'TASK_NOT_FOUND');
+
+    const missingTaskEmptyBody = await app.call('PATCH', '/tasks/99/due-date', {});
+    assert.equal(missingTaskEmptyBody.status, 404);
+    assert.equal(missingTaskEmptyBody.body.error.code, 'TASK_NOT_FOUND');
+
+    assert.deepEqual(app.readTasks(), TASKS);
+  } finally {
+    await app.close();
+  }
+});
