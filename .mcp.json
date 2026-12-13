@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "bang-viec": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "tools/bang-viec/server.js"
+      ],
+      "env": {}
+    }
+  }
+}
