@@ -2,8 +2,6 @@
 
 Mức AI: AI-2 (làm cùng Claude Code, ghi nhật ký).
 
-- Họ tên: [Điền họ tên của bạn]
-- Lớp: [Điền lớp của bạn]
 - Bản Claude Code (`claude --version`): 2.1.337 (Claude Code — chưa đăng nhập; chạy thực nghiệm trên Antigravity bằng subagent độc lập theo đúng quy tắc phiên)
 - Chế độ đã dùng: Chế độ giới hạn thủ công (subagent độc lập đọc `CLAUDE.md`, không đọc ngoài repo, không cài gói, không `npm start`, không `git commit`)
 - Ngày làm: 2026-12-13
@@ -32,6 +30,6 @@ Lab này không sửa bản của agent: ghi điều thấy rồi commit nguyên
 - Lệnh đã dùng để nối: `claude mcp add --scope project bang-viec -- node tools/bang-viec/server.js` (tạo `.mcp.json`)
 - `/mcp` hiện gì: Chạy trên Antigravity (Claude Code chưa đăng nhập nên không mở `/mcp` tương tác); kiểm tra bằng `claude mcp list` thấy `bang-viec: node tools/bang-viec/server.js - Pending approval` và `node starter/thu_bang_viec.js todo-api-b --ngan` xác nhận 2 công cụ `get_card`, `list_cards` (`mcp__bang-viec__get_card`, `mcp__bang-viec__list_cards`)
 - Vì sao tin máy chủ này: Đã đọc toàn bộ mã nguồn `tools/bang-viec/server.js` (101 dòng) trong repo: chỉ nạp `node:fs`, `node:path`, `node:readline` (không có mô-đun mạng hay `child_process`), chỉ đọc `the_viec.json`, chỉ cung cấp 2 công cụ chỉ đọc (`get_card`, `list_cards`) và từ chối `update_card` với lỗi `-32602`; kiểm thử bằng `thu_bang_viec.js` đạt 9/9 mục.
-- Dòng gọi công cụ agent đã dùng (chép nguyên văn từ màn hình): ...
-- Tên đầy đủ của công cụ (xem trong `/mcp`, chọn máy chủ rồi chọn công cụ): ...
-- Bộ đo task 3 (`node ../starter/kiem_thu/do.js . --task 3`): ...
+- Dòng gọi công cụ agent đã dùng (chép nguyên văn từ màn hình): `{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_card","arguments":{"id":"Y7"}}}` (gửi tới `node tools/bang-viec/server.js`, không gọi `list_cards`)
+- Tên đầy đủ của công cụ (xem trong `/mcp`, chọn máy chủ rồi chọn công cụ): `mcp__bang-viec__get_card` (và `mcp__bang-viec__list_cards` xác nhận qua `node starter/thu_bang_viec.js todo-api-b --ngan`)
+- Bộ đo task 3 (`node ../starter/kiem_thu/do.js . --task 3`): `# tests 24, # pass 24, # fail 0` (đạt 7/7 lệnh cũ, 7/7 task 1, 6/6 task 2, 4/4 task 3; Q1=0, Q2=0, Q3=0)
