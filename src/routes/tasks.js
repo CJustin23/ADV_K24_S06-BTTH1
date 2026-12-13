@@ -11,6 +11,13 @@ function handleListTasks(req, res, params, query) {
     if (done === undefined) return sendError(res, 400, 'INVALID_QUERY', 'Tham số done chỉ nhận true hoặc false.');
     tasks = tasks.filter(t => t.done === done);
   }
+  if (query.has('assignee_id')) {
+    const assigneeId = parseId(query.get('assignee_id'));
+    if (assigneeId === null) {
+      return sendError(res, 400, 'INVALID_QUERY', 'Tham số assignee_id phải là số nguyên dương.');
+    }
+    tasks = tasks.filter(t => t.assignee_id === assigneeId);
+  }
   sendJson(res, 200, tasks);
 }
 

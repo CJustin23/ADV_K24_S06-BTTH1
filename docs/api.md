@@ -4,7 +4,7 @@ Bảng này là hợp đồng với app di động (Hà) và công cụ báo cá
 
 | Phương thức | Đường dẫn | Thân yêu cầu | Trả về | Lỗi |
 |---|---|---|---|---|
-| GET | `/tasks` | | 200, mảng việc; `?done=true` hoặc `?done=false` để lọc | 400 `INVALID_QUERY` |
+| GET | `/tasks` | | 200, mảng việc; lọc bằng `?done=true\|false`, `?assignee_id=<số>` (dùng cùng lúc được) | 400 `INVALID_QUERY` |
 | POST | `/tasks` | `title`, `due_date` (tùy chọn), `assignee_id` (tùy chọn) | 201, việc vừa thêm | 400 `INVALID_JSON`, `INVALID_TITLE`, `INVALID_DATE`, `INVALID_ASSIGNEE` |
 | GET | `/tasks/overdue` | | 200, mảng việc quá hạn (như `/tasks/:id`, thêm `days_overdue`), hạn cũ nhất trước | |
 | GET | `/tasks/:id` | | 200, một việc | 400 `INVALID_ID`, 404 `TASK_NOT_FOUND` |
